@@ -3,7 +3,7 @@
 
 # build output
 build/
-
+.prompts/
 # local developer files
 run-mcp.sh
 askhttp.theia-workspace
