@@ -24,7 +24,7 @@
 
 #include <boost/optional.hpp>
 
-#include "json_escape.hpp"
+#include "askhttp/json_escape.hpp"
 
 std::string& operator<<(std::string& p_dest, const char p_src);
 

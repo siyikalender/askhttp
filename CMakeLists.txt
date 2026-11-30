@@ -16,7 +16,7 @@ endif()
 
 option(ASKHTTP_BUILD_TESTS "Build the Boost.Test runner" ${PROJECT_IS_TOP_LEVEL})
 option(ASKHTTP_BUILD_EXAMPLES "Build the examples (examples/)" ${PROJECT_IS_TOP_LEVEL})
-option(ASKHTTP_COMPILE_BOOST_JSON "Compile Boost.JSON into the library (json_impl.cpp)" ON)
+option(ASKHTTP_COMPILE_BOOST_JSON "Compile Boost.JSON into the library (src/json_impl.cpp)" ON)
 
 find_package(Threads REQUIRED)
 find_package(OpenSSL REQUIRED)
@@ -40,41 +40,43 @@ function(askhttp_common_options tgt)
 endfunction()
 
 add_library(askhttp STATIC
-  file_format.cpp
-  json_escape.cpp
-  json_fields.cpp
-  json_rpc.cpp
-  json_writer.cpp
-  log.cpp
-  mcp.cpp
-  mime_type.cpp
-  parse_uri.cpp
-  provider.cpp
-  query.cpp
-  server.cpp
-  string_view.cpp
-  file_format.hpp
-  json_escape.hpp
-  json_fields.hpp
-  json_rpc.hpp
-  json_writer.hpp
-  log.hpp
-  mcp.hpp
-  mime_type.hpp
-  parse_uri.hpp
-  provider.hpp
-  query.hpp
-  read_stream.hpp
-  server.hpp
-  server_session.hpp
-  string_view.hpp
+  src/file_format.cpp
+  src/json_escape.cpp
+  src/json_fields.cpp
+  src/json_rpc.cpp
+  src/json_writer.cpp
+  src/log.cpp
+  src/mcp.cpp
+  src/mime_type.cpp
+  src/parse_uri.cpp
+  src/provider.cpp
+  src/query.cpp
+  src/server.cpp
+  src/string_view.cpp
+  include/askhttp/file_format.hpp
+  include/askhttp/json_escape.hpp
+  include/askhttp/json_fields.hpp
+  include/askhttp/json_rpc.hpp
+  include/askhttp/json_writer.hpp
+  include/askhttp/log.hpp
+  include/askhttp/mcp.hpp
+  include/askhttp/provider.hpp
+  include/askhttp/query.hpp
+  include/askhttp/server.hpp
+  include/askhttp/string_view.hpp
+  src/mime_type.hpp
+  src/parse_uri.hpp
+  src/read_stream.hpp
+  src/server_session.hpp
 )
 if(ASKHTTP_COMPILE_BOOST_JSON)
-  target_sources(askhttp PRIVATE json_impl.cpp)
+  target_sources(askhttp PRIVATE src/json_impl.cpp)
 endif()
 add_library(askhttp::askhttp ALIAS askhttp)
 target_compile_features(askhttp PUBLIC cxx_std_20)
-target_include_directories(askhttp PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_include_directories(askhttp
+  PUBLIC  "${CMAKE_CURRENT_SOURCE_DIR}/include"
+  PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(askhttp PUBLIC
   Boost::headers
   OpenSSL::SSL
@@ -97,6 +99,8 @@ if(ASKHTTP_BUILD_TESTS)
     tests/test_uri.cpp
   )
   target_link_libraries(askhttp_tests PRIVATE askhttp::askhttp)
+  # Tests also cover internal headers (server_session.hpp, parse_uri.hpp, ...).
+  target_include_directories(askhttp_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
   askhttp_common_options(askhttp_tests)
   # One CTest entry: the end-to-end suites share ASKHTTP_TEST_PORT, so they
   # must not run in parallel under "ctest -j".

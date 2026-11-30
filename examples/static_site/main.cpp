@@ -17,7 +17,7 @@
 #include <filesystem>
 #include <string>
 
-#include "server.hpp"
+#include "askhttp/server.hpp"
 
 // Set by CMake to the absolute path of examples/static_site/www.
 #ifndef STATIC_EXAMPLE_WWW_DIR

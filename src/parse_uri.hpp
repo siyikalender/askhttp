@@ -11,7 +11,7 @@
 #ifndef ASKHTTP_PARSE_URI_HPP
 #define ASKHTTP_PARSE_URI_HPP
 
-#include "query.hpp"
+#include "askhttp/query.hpp"
 #include <string>
 
 void parse_uri(const std::string  &p_uri, 

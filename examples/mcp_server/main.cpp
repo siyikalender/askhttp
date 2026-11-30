@@ -25,9 +25,9 @@
 #include <string_view>
 #include <vector>
 
-#include "server.hpp"
-#include "mcp.hpp"
-#include "json_fields.hpp"
+#include "askhttp/server.hpp"
+#include "askhttp/mcp.hpp"
+#include "askhttp/json_fields.hpp"
 
 namespace
 {

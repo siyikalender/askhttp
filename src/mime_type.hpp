@@ -10,7 +10,7 @@
 #ifndef ASKHTTP_MIME_TYPE_HPP
 #define ASKHTTP_MIME_TYPE_HPP
 
-#include "string_view.hpp"
+#include "askhttp/string_view.hpp"
 
 // Return a reasonable mime type based on the extension of a file.
 // The returned view refers to static storage, so it stays valid for the

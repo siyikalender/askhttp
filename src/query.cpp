@@ -7,7 +7,7 @@
 // Implementation of get_param() (see query.hpp).
 //
 
-#include "query.hpp"
+#include "askhttp/query.hpp"
 
 boost::optional<std::string>  get_param(const query         &p_query,
                                         const std::string   &p_key)

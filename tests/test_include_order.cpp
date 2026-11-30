@@ -13,10 +13,10 @@
 
 #include <memory>
 
-#include "mcp.hpp"
-#include "json_fields.hpp"
-#include "provider.hpp"
-#include "server.hpp"
+#include "askhttp/mcp.hpp"
+#include "askhttp/json_fields.hpp"
+#include "askhttp/provider.hpp"
+#include "askhttp/server.hpp"
 
 BOOST_AUTO_TEST_SUITE(include_order)
 

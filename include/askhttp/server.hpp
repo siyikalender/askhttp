@@ -41,8 +41,8 @@
 
 #include <boost/optional.hpp>
 
-#include "string_view.hpp"
-#include "query.hpp"
+#include "askhttp/string_view.hpp"
+#include "askhttp/query.hpp"
 
 ///////////////////////////////////////////////////
 
@@ -51,7 +51,7 @@ namespace http  = boost::beast::http;    // from <boost/beast/http.hpp>
 namespace ssl   = boost::asio::ssl;
 namespace net   = boost::asio;            // from <boost/asio.hpp>
 
-#include "provider.hpp"
+#include "askhttp/provider.hpp"
 
 //------------------------------------------------------------------------------
 

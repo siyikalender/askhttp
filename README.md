@@ -19,6 +19,9 @@ the server. The library has providers for:
 
 ## Features
 
+The public headers are in `include/askhttp/` and are included as
+`"askhttp/<name>.hpp"`; the names below are short.
+
 - **HTTP and HTTPS server** (`server.hpp`)
   - Runs on several threads.
   - Supports keep-alive and HEAD requests.
@@ -57,22 +60,32 @@ the server. The library has providers for:
 
 ## Layout
 
+Public headers are in `include/askhttp/`; each has its implementation in
+`src/<name>.cpp`. The headers in `src/` are internal: only the library and
+the tests include them, applications do not.
+
 | File | Contents |
 |---|---|
-| `server.hpp/.cpp` | Public server API: `start_server()` / `start_ssl_server()`, `server_control`, `request_info`, `authorizer` |
-| `server_session.hpp` | Sessions and listener; internal header used by `server.cpp` and the tests. Applications do not include it |
-| `provider.hpp/.cpp` | `response_provider` base class; `text`, `file`, `json_rpc`, `upload`, `download` providers; `response_map`, `add()` |
-| `mcp.hpp/.cpp` | `mcp_provider`, `mcp_options`, `mcp_tool` |
-| `json_rpc.hpp/.cpp` | `rpc_error`, `rpc_handler`, error codes |
-| `file_format.hpp/.cpp` | Built-in upload formats (PDF, images, Office, OpenDocument, ...) |
-| `json_fields.hpp/.cpp` | Field access in request parameters: `find_field()`, `get_field()`, `get_required_field()`, `to_text()` |
-| `json_writer.hpp/.cpp` | `std::string& operator<<` overloads for building JSON text, `make_result()` |
-| `json_escape.hpp/.cpp` | `json_escape()`: JSON string escaping |
-| `log.hpp/.cpp` | `log_error/warning/info/debug`, `set_log_sink()`, `set_log_level()` |
-| `parse_uri.hpp/.cpp`, `query.hpp/.cpp` | Splits a request target into a path and decoded query parameters; `get_param()` |
-| `read_stream.hpp` | `read_whole_stream()` (template, header only) |
-| `mime_type.hpp/.cpp`, `string_view.hpp/.cpp` | Small helpers |
-| `json_impl.cpp` | Compiles Boost.JSON (header-only mode) into the library |
+| **Public headers (`include/askhttp/`)** | |
+| `server.hpp` | Public server API: `start_server()` / `start_ssl_server()`, `server_control`, `request_info`, `authorizer` |
+| `provider.hpp` | `response_provider` base class; `text`, `file`, `json_rpc`, `upload`, `download` providers; `response_map`, `add()` |
+| `mcp.hpp` | `mcp_provider`, `mcp_options`, `mcp_tool` |
+| `json_rpc.hpp` | `rpc_error`, `rpc_handler`, error codes |
+| `file_format.hpp` | Built-in upload formats (PDF, images, Office, OpenDocument, ...) |
+| `json_fields.hpp` | Field access in request parameters: `find_field()`, `get_field()`, `get_required_field()`, `to_text()` |
+| `json_writer.hpp` | `std::string& operator<<` overloads for building JSON text, `make_result()` |
+| `json_escape.hpp` | `json_escape()`: JSON string escaping |
+| `log.hpp` | `log_error/warning/info/debug`, `set_log_sink()`, `set_log_level()` |
+| `query.hpp` | Decoded query parameters; `get_param()` |
+| `string_view.hpp` | Small string helpers |
+| **Implementation (`src/`)** | |
+| `src/*.cpp` | Implementation of the public headers and of `mime_type.hpp` and `parse_uri.hpp` |
+| `src/json_impl.cpp` | Compiles Boost.JSON (header-only mode) into the library |
+| **Internal headers (`src/`)** | |
+| `src/server_session.hpp` | Sessions and listener; used by `server.cpp` and the tests |
+| `src/parse_uri.hpp` | Splits a request target into a path and decoded query parameters |
+| `src/read_stream.hpp` | `read_whole_stream()` (template, header only) |
+| `src/mime_type.hpp` | MIME type from a file extension |
 | `CMakeLists.txt` | Build: library, tests, examples |
 | `CMakePresets.json` | `debug` and `release` presets |
 | `tests/` | Boost.Test unit and end-to-end tests |
@@ -112,9 +125,9 @@ target_link_libraries(app PRIVATE askhttp::askhttp)
 This brings in the include directories, C++20, Boost, OpenSSL and threads.
 The options `ASKHTTP_BUILD_TESTS` and `ASKHTTP_BUILD_EXAMPLES` are ON only
 when the library is built on its own. Without CMake, link
-`libaskhttp.a -pthread -lssl -lcrypto`.
+`libaskhttp.a -pthread -lssl -lcrypto` and add `-I path/to/askhttp/include`.
 
-**Boost.JSON:** `json_impl.cpp` compiles the Boost.JSON implementation into
+**Boost.JSON:** `src/json_impl.cpp` compiles the Boost.JSON implementation into
 the library. If your application also links `libboost_json` or includes
 `<boost/json/src.hpp>`, configure with `-DASKHTTP_COMPILE_BOOST_JSON=OFF`.
 Otherwise the program has duplicate symbols.
@@ -122,9 +135,9 @@ Otherwise the program has duplicate symbols.
 ## Usage
 
 ```cpp
-#include "server.hpp"
-#include "mcp.hpp"
-#include "json_fields.hpp"
+#include "askhttp/server.hpp"
+#include "askhttp/mcp.hpp"
+#include "askhttp/json_fields.hpp"
 
 auto responses = std::make_shared<response_map>();
 
@@ -210,12 +223,16 @@ The end-to-end tests use port `ASKHTTP_TEST_PORT`, which defaults to 18089.
   A file with a single author uses `Author:`. Use `#` comments in shell
   scripts, `CMakeLists.txt` and `.gitignore`, and `<!-- ... -->` in
   Markdown. JSON files (`CMakePresets.json`) have no header, because JSON
-  has no comments. Upstream notices (`server.hpp`, `server.cpp`,
-  `server_session.hpp`) stay first and unchanged.
+  has no comments. Upstream notices (`include/askhttp/server.hpp`,
+  `src/server.cpp`, `src/server_session.hpp`) stay first and unchanged.
 - **Include guards:** `ASKHTTP_<FILENAME>_HPP`, closed with
   `#endif // ASKHTTP_<FILENAME>_HPP`.
 - **File names** say what is inside (`json_escape.hpp`, not
-  `conversion.hpp`). All library files stay flat in this directory.
+  `conversion.hpp`).
+  - **Directories:** Public headers are in `include/askhttp/` and are
+  included as `"askhttp/<name>.hpp"`. Sources and internal headers are in
+  `src/`. Internal headers are included by bare name and never from a
+  public header.
 - **Style:** `using` instead of `typedef`, no `extern` on function
   declarations, 2-space indentation, English identifiers, comments and log
   messages.
@@ -229,7 +246,8 @@ The end-to-end tests use port `ASKHTTP_TEST_PORT`, which defaults to 18089.
 Released into the public domain under the Unlicense (see
 `LICENSE-Unlicense`).
 
-Exception: `server.hpp`, `server.cpp` and `server_session.hpp` are based on
+Exception: `include/askhttp/server.hpp`, `src/server.cpp` and
+`src/server_session.hpp` are based on
 the Boost.Beast examples and remain under the Boost Software License 1.0
 (see `LICENSE-BSL-1.0`).
 

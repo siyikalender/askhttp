@@ -14,9 +14,9 @@
 #include <stdexcept>
 #include <utility>
 
-#include "provider.hpp"
-#include "json_writer.hpp"
-#include "log.hpp"
+#include "askhttp/provider.hpp"
+#include "askhttp/json_writer.hpp"
+#include "askhttp/log.hpp"
 #include "mime_type.hpp"
 #include "read_stream.hpp"
 

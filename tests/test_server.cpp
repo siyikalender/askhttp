@@ -22,8 +22,8 @@
 
 #include <boost/system/system_error.hpp>
 
-#include "server.hpp"
-#include "mcp.hpp"
+#include "askhttp/server.hpp"
+#include "askhttp/mcp.hpp"
 
 namespace
 {

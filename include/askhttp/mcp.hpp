@@ -52,8 +52,8 @@
 
 // The include order of provider.hpp, server.hpp and this header does not
 // matter: none of them instantiates Boost.Asio templates any more.
-#include "provider.hpp"
-#include "json_rpc.hpp"
+#include "askhttp/provider.hpp"
+#include "askhttp/json_rpc.hpp"
 
 namespace mcp_code
 {
