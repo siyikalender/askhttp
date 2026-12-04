@@ -11,31 +11,9 @@
 #include "askhttp/json_rpc.hpp"
 #include "askhttp/json_writer.hpp"
 
+#include <stdexcept>
+
 namespace askhttp {
-
-const boost::json::value*
-find_field(const boost::json::value&  p_data,
-           std::string_view           p_path)
-{
-  const boost::json::value* current = &p_data;
-
-  while (true)
-  {
-    auto const dot  = p_path.find('.');
-    auto const key  = p_path.substr(0, dot);
-    auto const* obj = current->if_object();
-
-    if (!obj)
-      return nullptr;
-
-    current = obj->if_contains(key);
-
-    if (!current || dot == std::string_view::npos)
-      return current;
-
-    p_path.remove_prefix(dot + 1);
-  }
-}
 
 boost::optional<std::string>
 to_text(const boost::json::value& p_value)
@@ -70,9 +48,13 @@ to_text(const boost::json::value& p_value)
 
 boost::optional<std::string>
 get_field(const boost::json::value&  p_data,
-          std::string_view           p_path)
+          std::string_view           p_pointer)
 {
-  auto const* v = find_field(p_data, p_path);
+  boost::system::error_code ec;
+  auto const* v = p_data.find_pointer(boost::json::string_view(p_pointer.data(), p_pointer.size()), ec);
+
+  if (ec == boost::json::error::missing_slash || ec == boost::json::error::invalid_escape)
+    throw std::invalid_argument("invalid JSON pointer: " + std::string(p_pointer));
 
   if (!v)
     return boost::optional<std::string>();
@@ -82,13 +64,13 @@ get_field(const boost::json::value&  p_data,
 
 std::string
 get_required_field(const boost::json::value&  p_data,
-                   std::string_view           p_path)
-{
-  auto result = get_field(p_data, p_path);
+                   std::string_view           p_pointer)
+                   {
+                   auto result = get_field(p_data, p_pointer);
 
-  if (!result)
-  {
-    throw rpc_error(rpc_code::invalid_params, "missing required field: " + std::string(p_path));
+                   if (!result)
+                   {
+                   throw rpc_error(rpc_code::invalid_params, "missing required field: " + std::string(p_pointer));
   }
 
   return *result;

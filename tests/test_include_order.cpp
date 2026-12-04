@@ -44,7 +44,7 @@ BOOST_AUTO_TEST_CASE(server_after_mcp)
                 askhttp::server_control*, askhttp::authorizer) = &askhttp::start_server;
   BOOST_TEST(start != nullptr);
 
-  BOOST_TEST(askhttp::get_field(boost::json::parse(R"({"a":"b"})"), "a").value_or("") == "b");
+  BOOST_TEST(askhttp::get_field(boost::json::parse(R"({"a":"b"})"), "/a").value_or("") == "b");
 }
 
 BOOST_AUTO_TEST_CASE(no_global_names)

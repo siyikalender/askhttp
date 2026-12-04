@@ -130,45 +130,62 @@ BOOST_AUTO_TEST_CASE(output_make_result_is_object)
 BOOST_AUTO_TEST_CASE(get_field_scalar_types)
 {
   auto d = parse(R"({"s":"Ali \"Veli\"","i":42,"n":-7,"f":0.1,"t":true,"b":false,"e":""})");
-  BOOST_CHECK(*get_field(d, "s") == "Ali \"Veli\"");
-  BOOST_CHECK(*get_field(d, "i") == "42");
-  BOOST_CHECK(*get_field(d, "n") == "-7");
-  BOOST_CHECK(*get_field(d, "f") == "0.1");
-  BOOST_CHECK(*get_field(d, "t") == "true");
-  BOOST_CHECK(*get_field(d, "b") == "false");
-  BOOST_CHECK(*get_field(d, "e") == "");
+  BOOST_CHECK(*get_field(d, "/s") == "Ali \"Veli\"");
+  BOOST_CHECK(*get_field(d, "/i") == "42");
+  BOOST_CHECK(*get_field(d, "/n") == "-7");
+  BOOST_CHECK(*get_field(d, "/f") == "0.1");
+  BOOST_CHECK(*get_field(d, "/t") == "true");
+  BOOST_CHECK(*get_field(d, "/b") == "false");
+  BOOST_CHECK(*get_field(d, "/e") == "");
 }
 
 // get_field: null and missing fields give an empty optional
 BOOST_AUTO_TEST_CASE(get_field_null_and_missing)
 {
   auto d = parse(R"({"x":null})");
-  BOOST_CHECK(!get_field(d, "x"));          // property_tree returned the text "null"
-  BOOST_CHECK(!get_field(d, "missing"));
-  BOOST_CHECK(!get_field(parse("null"), "x"));
-  BOOST_CHECK(!get_field(parse("[1,2]"), "x"));
+  BOOST_CHECK(!get_field(d, "/x"));          // property_tree returned the text "null"
+  BOOST_CHECK(!get_field(d, "/missing"));
+  BOOST_CHECK(!get_field(parse("null"), "/x"));
+  BOOST_CHECK(!get_field(parse("[1,2]"), "/x"));
 }
 
 // get_field: nested paths, arrays and objects
 BOOST_AUTO_TEST_CASE(get_field_nested_paths_arrays_objects)
 {
   auto d = parse(R"({"adres":{"sehir":"Izmir","no":5},"liste":[1,2]})");
-  BOOST_CHECK(*get_field(d, "adres.sehir") == "Izmir");
-  BOOST_CHECK(*get_field(d, "adres.no") == "5");
-  BOOST_CHECK(!get_field(d, "adres.posta"));
-  BOOST_CHECK(!get_field(d, "liste.x"));
-  BOOST_CHECK(*get_field(d, "liste") == "[1,2]");
-  BOOST_CHECK(find_field(d, "adres") != nullptr);
-  BOOST_CHECK(find_field(d, "adres")->is_object());
-}
+  BOOST_CHECK(*get_field(d, "/adres/sehir") == "Izmir");
+  BOOST_CHECK(*get_field(d, "/adres/no") == "5");
+  BOOST_CHECK(!get_field(d, "/adres/posta"));
+  BOOST_CHECK(!get_field(d, "/liste/x"));
+  BOOST_CHECK(*get_field(d, "/liste") == "[1,2]");
+  BOOST_CHECK(*get_field(d, "/liste/1") == "2");
+  BOOST_CHECK(!get_field(d, "/liste/5"));
+
+  boost::system::error_code ec;
+  auto const* a = d.find_pointer("/adres", ec);
+  BOOST_CHECK(a && a->is_object());
+  }
+
+  // get_field: malformed pointers throw, escaped keys are found
+  BOOST_AUTO_TEST_CASE(get_field_invalid_pointer)
+  {
+  auto d = parse(R"({"adres":{"sehir":"Izmir"},"id":1})");
+  BOOST_CHECK_THROW(get_field(d, "adres"), std::invalid_argument);         // no leading slash
+  BOOST_CHECK_THROW(get_field(d, "/a~2b"), std::invalid_argument);         // bad escape
+  BOOST_CHECK_THROW(get_required_field(d, "id"), std::invalid_argument);
+
+  auto e = parse(R"({"a/b":1,"c.d":2})");
+  BOOST_CHECK(*get_field(e, "/a~1b") == "1");
+  BOOST_CHECK(*get_field(e, "/c.d") == "2");
+  }
 
 // get_required_field: present, missing and null
 BOOST_AUTO_TEST_CASE(get_required_field_present_missing_null)
 {
   auto d = parse(R"({"id":7,"n":null})");
-  BOOST_CHECK_EQUAL(get_required_field(d, "id"), "7");
-  BOOST_CHECK_THROW(get_required_field(d, "missing"), std::exception);
-  BOOST_CHECK_THROW(get_required_field(d, "n"), std::exception);
+  BOOST_CHECK_EQUAL(get_required_field(d, "/id"), "7");
+  BOOST_CHECK_THROW(get_required_field(d, "/missing"), std::exception);
+  BOOST_CHECK_THROW(get_required_field(d, "/n"), std::exception);
 }
 
 // json_escape: escapes like JSON, keeps empty optionals
@@ -247,7 +264,7 @@ BOOST_AUTO_TEST_CASE(rpc_handler_errors)
   {
     // get_required_field() returns std::string; boost::json::value is built from a
     // string_view, so the conversion must be spelled out.
-    std::string const id = get_required_field(params, "id");
+    std::string const id = get_required_field(params, "/id");
     return boost::json::value(boost::json::string_view(id.data(), id.size()));
   });
 
@@ -259,7 +276,7 @@ BOOST_AUTO_TEST_CASE(rpc_handler_errors)
   BOOST_CHECK_EQUAL(rpc_body(p, R"({"jsonrpc":"2.0","id":1,"method":"boom"})"),
                     R"({"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"Internal error"}})");
   BOOST_CHECK_EQUAL(rpc_body(p, R"({"jsonrpc":"2.0","id":1,"method":"need","params":{}})"),
-                    R"({"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"missing required field: id"}})");
+                    R"({"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"missing required field: /id"}})");
   BOOST_CHECK_EQUAL(rpc_body(p, R"({"jsonrpc":"2.0","id":1,"method":"nope"})"),
                     R"({"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"Method not found"}})");
 }

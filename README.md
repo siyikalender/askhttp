@@ -74,7 +74,7 @@ the tests include them, applications do not.
 | `mcp.hpp` | `mcp_provider`, `mcp_options`, `mcp_tool` |
 | `json_rpc.hpp` | `rpc_error`, `rpc_handler`, error codes |
 | `file_format.hpp` | Built-in upload formats (PDF, images, Office, OpenDocument, ...) |
-| `json_fields.hpp` | Field access in request parameters: `find_field()`, `get_field()`, `get_required_field()`, `to_text()` |
+| `json_fields.hpp` | Field access in request parameters by JSON Pointer: `get_field()`, `get_required_field()`, `to_text()` |
 | `json_writer.hpp` | `std::string& operator<<` overloads for building JSON text, `make_result()` |
 | `json_escape.hpp` | `json_escape()`: JSON string escaping |
 | `log.hpp` | `log_error/warning/info/debug`, `set_log_sink()`, `set_log_level()` |
@@ -148,7 +148,7 @@ auto responses = std::make_shared<response_map>();
 auto* rpc = json_rpc();
 rpc->add("echo", [](const boost::json::value& p) -> boost::json::value
 {
-  return {{"text", get_required_field(p, "text")}};   // missing field -> -32602
+  return {{"text", get_required_field(p, "/text")}};   // missing field -> -32602
 });
 add(*responses, "/api", rpc);
 
@@ -162,9 +162,12 @@ add(*responses, "/", file("www/index.html"));
 server_control control;   // call control.stop() to shut down gracefully
 start_server(tcp::endpoint(net::ip::make_address("127.0.0.1"), 8080),
              2 /* threads */, responses, &control);
-```
+             ```
 
-Rules to follow:
+             Field paths are JSON Pointers (`"/a/b"`). For the raw `boost::json::value`,
+             use `p.find_pointer("/a/b", ec)`.
+
+             Rules to follow:
 
 - Register all providers before the server starts, and do not change them
   afterwards. Handlers run concurrently on server threads, so they must be

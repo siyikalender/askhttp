@@ -5,12 +5,13 @@
 // SPDX-License-Identifier: Unlicense
 //
 // Access to the fields of a parsed JSON request (e.g. the "params" a
-// JSON-RPC handler receives), by path: "name" or "address.city".
+// JSON-RPC handler receives), by JSON Pointer: "/name" or "/address/city".
 //
-//   find_field(params, "id")            the JSON value, or nullptr
-//   get_field(params, "note")           its text, or an empty optional
-//   get_required_field(params, "text")  its text; throws rpc_error -32602
-//                                       if it is missing or null
+//   get_field(params, "/note")           its text, or an empty optional
+//   get_required_field(params, "/text")  its text; throws rpc_error -32602
+//                                        if it is missing or null
+//
+// For the raw JSON value, call boost::json::value::find_pointer() directly.
 //
 // Values are returned raw (not escaped); json_escape() escapes them for
 // JSON text.
@@ -27,13 +28,6 @@
 
 namespace askhttp {
 
-/// Finds a member of a JSON object by path: "name", or "address.city" for
-/// nested objects (the same path syntax property_tree used). Returns
-/// nullptr if a part of the path is missing or is not an object.
-const boost::json::value*
-find_field(const boost::json::value&  p_data,
-           std::string_view           p_path);
-
 /// Text form of a JSON value.
 ///   null           -> empty optional
 ///   string         -> the string
@@ -46,19 +40,25 @@ to_text(const boost::json::value& p_value);
 /// Returns the raw value of an optional field (no escaping; apply
 /// json_escape() if needed). A missing field and JSON null both give an
 /// empty optional. (With property_tree, null arrived as the text "null".)
+///
+/// p_pointer is a JSON Pointer (RFC 6901): "/text", "/address/city",
+/// "/list/0". "/" and "~" in keys are escaped as "~1" and "~0".
+/// Throws std::invalid_argument if the pointer is malformed (no leading
+/// "/", invalid "~" escape).
 boost::optional<std::string>
 get_field(const boost::json::value&  p_data,
-          std::string_view           p_path);
+          std::string_view           p_pointer);
 
 /// Returns the value of a field that must be present and not null.
 /// Throws rpc_error with code -32602 (Invalid params) otherwise, which a
 /// JSON-RPC client receives as an error response.
 ///
-/// Like get_field(), the value is returned raw; apply json_escape() if
-/// needed.
+/// Like get_field(), p_pointer is a JSON Pointer ("/id") and a malformed
+/// pointer throws std::invalid_argument. The value is returned raw; apply
+/// json_escape() if needed.
 std::string
 get_required_field(const boost::json::value&  p_data,
-                   std::string_view           p_path);
+                   std::string_view           p_pointer);
 
 } // namespace askhttp
 

@@ -109,7 +109,7 @@ involved.
 - one handler serving JSON-RPC and MCP (`rpc->handler("add_note")`)
 - errors: `rpc_error` becomes a JSON-RPC error on `/api` and a tool error
   (`isError: true`) on `/mcp`; a missing field gives -32602 (`get_required_field()`)
-- typed access with `find_field()` (`delete_note` requires an integer id)
+- typed access with `boost::json::value::find_pointer()` (`delete_note` requires an integer id)
 - thread safety: handlers run concurrently, the store uses a mutex
 - authentication with `authorizer`, `bearer_token()` and
   `constant_time_equals()`

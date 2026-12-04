@@ -58,7 +58,7 @@ public:
   // params: {"text": "..."}  ->  {"id": 1}
   boost::json::value add(const boost::json::value& params)
   {
-    std::string text = get_required_field(params, "text");   // missing: -32602
+    std::string text = get_required_field(params, "/text");   // missing: -32602
     if (text.empty())
       throw rpc_error("text must not be empty");          // tool error for MCP
 
@@ -91,7 +91,8 @@ public:
   boost::json::value remove(const boost::json::value& params)
   {
     // Typed access: the id must be a JSON integer, not text.
-    auto const* id = find_field(params, "id");
+    boost::system::error_code ec;
+    auto const* id = params.find_pointer("/id", ec);   // nullptr if absent or params is not an object
     if (!id || !id->is_int64())
       throw rpc_error(rpc_code::invalid_params, "id must be an integer");
 
