@@ -14,6 +14,8 @@
 
 #include "askhttp/provider.hpp"
 
+using namespace askhttp;
+
 namespace
 {
 

@@ -29,6 +29,9 @@
 #include "askhttp/mcp.hpp"
 #include "askhttp/json_fields.hpp"
 
+// All library names (and the tcp/net aliases) are in namespace askhttp.
+using namespace askhttp;
+
 namespace
 {
 

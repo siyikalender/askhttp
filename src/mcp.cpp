@@ -22,6 +22,8 @@
 #include "askhttp/json_rpc.hpp"
 #include "askhttp/log.hpp"
 
+namespace askhttp {
+
 namespace
 {
 
@@ -517,3 +519,5 @@ mcp_provider* mcp(mcp_options p_options)
 {
   return new mcp_provider(std::move(p_options));
 }
+
+} // namespace askhttp

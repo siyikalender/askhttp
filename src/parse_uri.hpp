@@ -14,9 +14,13 @@
 #include "askhttp/query.hpp"
 #include <string>
 
+namespace askhttp {
+
 void parse_uri(const std::string  &p_uri, 
                std::string        &p_path, 
                query              &p_query);
+
+} // namespace askhttp
 
 // ASKHTTP_PARSE_URI_HPP
 #endif

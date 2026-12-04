@@ -12,10 +12,14 @@
 
 #include "askhttp/string_view.hpp"
 
+namespace askhttp {
+
 // Return a reasonable mime type based on the extension of a file.
 // The returned view refers to static storage, so it stays valid for the
 // whole lifetime of the program.
 string_view mime_type(string_view path);
+
+} // namespace askhttp
 
 // ASKHTTP_MIME_TYPE_HPP
 #endif

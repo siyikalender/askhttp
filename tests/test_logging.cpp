@@ -15,6 +15,8 @@
 
 #include "askhttp/log.hpp"
 
+using namespace askhttp;
+
 namespace
 {
 

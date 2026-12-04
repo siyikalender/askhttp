@@ -14,6 +14,8 @@
 
 #include "askhttp/log.hpp"
 
+namespace askhttp {
+
 namespace
 {
 
@@ -127,3 +129,5 @@ void log_write(log_level p_level, const std::string& p_message)
 }
 
 } // namespace detail
+
+} // namespace askhttp

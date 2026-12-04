@@ -17,6 +17,8 @@
 #include "askhttp/server.hpp"
 #include "server_session.hpp"
 
+using namespace askhttp;
+
 namespace
 {
 
@@ -31,7 +33,7 @@ struct captured
 std::string header(const auto& msg, http::field f)
 {
   auto const v = msg[f];
-  return std::string(v.data(), v.size());
+  return std::string(v);
 }
 
 struct fixture
@@ -81,7 +83,7 @@ struct fixture
       }
       auto const nosniff = msg["X-Content-Type-Options"];
       if (!nosniff.empty())
-        r.headers["X-Content-Type-Options"] = std::string(nosniff.data(), nosniff.size());
+        r.headers["X-Content-Type-Options"] = std::string(nosniff);
     });
     return r;
   }

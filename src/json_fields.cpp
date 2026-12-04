@@ -11,6 +11,8 @@
 #include "askhttp/json_rpc.hpp"
 #include "askhttp/json_writer.hpp"
 
+namespace askhttp {
+
 const boost::json::value*
 find_field(const boost::json::value&  p_data,
            std::string_view           p_path)
@@ -91,3 +93,5 @@ get_required_field(const boost::json::value&  p_data,
 
   return *result;
 }
+
+} // namespace askhttp

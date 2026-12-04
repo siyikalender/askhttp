@@ -20,6 +20,8 @@
 #include "mime_type.hpp"
 #include "read_stream.hpp"
 
+namespace askhttp {
+
 namespace
 {
 
@@ -141,7 +143,7 @@ response_provider::produce(const std::string& request_body,
     return std::nullopt;
 
   auto const mt = mime_type();
-  return response_data{std::move(*body), std::string(mt.data(), mt.size()), {}, 200};
+  return response_data{std::move(*body), std::string(mt), {}, 200};
 }
 
 std::optional<response_data>
@@ -315,7 +317,7 @@ json_rpc_provider::call(const boost::json::value& p_request) const
 
 file_provider::file_provider(std::string path)
 : path_(std::move(path))
-, mime_type_(::mime_type(path_))
+, mime_type_(askhttp::mime_type(path_))
 {}
 
 std::optional<std::string>
@@ -589,3 +591,5 @@ void add(response_map&      m,
     )
   );
 }
+
+} // namespace askhttp

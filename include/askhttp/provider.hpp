@@ -39,6 +39,8 @@
 #include "askhttp/query.hpp"
 #include "askhttp/string_view.hpp"
 
+namespace askhttp {
+
 using generator = std::function<std::string(const query&)>;
 
 // A response body with the headers that depend on it.
@@ -190,7 +192,7 @@ struct file_provider : response_provider
   types type() const override;
 
   // Declaration order matters: mime_type_ is computed from path_.
-  // The view returned by ::mime_type() refers to static storage.
+  // The view returned by askhttp::mime_type() refers to static storage.
   std::string                   path_;
   string_view                   mime_type_;
 };
@@ -354,6 +356,8 @@ using response_map =
 void add(response_map&      m,
          std::string        path,
          response_provider  *p);
+
+} // namespace askhttp
 
 // ASKHTTP_PROVIDER_HPP
 #endif

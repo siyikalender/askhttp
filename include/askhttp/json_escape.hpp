@@ -16,11 +16,15 @@
 
 #include <boost/optional.hpp>
 
+namespace askhttp {
+
 std::string json_escape(const std::string& p_input);
 
 // Optional overload: an empty value stays empty.
 boost::optional<std::string>
 json_escape(const boost::optional<std::string>& p_value);
+
+} // namespace askhttp
 
 // ASKHTTP_JSON_ESCAPE_HPP
 #endif

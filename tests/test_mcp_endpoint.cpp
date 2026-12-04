@@ -15,6 +15,8 @@
 #include "server_session.hpp"
 #include "askhttp/mcp.hpp"
 
+using namespace askhttp;
+
 namespace
 {
 
@@ -50,7 +52,7 @@ response_data send(const mcp_provider& m, const std::string& body, const header_
     [&h](std::string_view name)
     {
       for (auto const& [k, v] : h)    // header names are case-insensitive
-        if (boost::beast::iequals(k, boost::beast::string_view(name.data(), name.size())))
+        if (boost::beast::iequals(k, name))
           return v;
       return std::string();
     }
@@ -447,7 +449,7 @@ BOOST_AUTO_TEST_CASE(http_methods)
     {
       status = msg.result_int();
       auto const a = msg[http::field::allow];
-      allow.assign(a.data(), a.size());
+      allow = std::string(a);
     });
     BOOST_CHECK_EQUAL(status, 405u);
     BOOST_CHECK_EQUAL(allow, "POST");
@@ -486,7 +488,7 @@ BOOST_AUTO_TEST_CASE(cors)
       auto get = [&](const char* name)
       {
         auto const v = msg[name];
-        return std::string(v.data(), v.size());
+        return std::string(v);
       };
       r.status  = msg.result_int();
       r.acao    = get("Access-Control-Allow-Origin");

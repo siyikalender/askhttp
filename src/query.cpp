@@ -9,6 +9,8 @@
 
 #include "askhttp/query.hpp"
 
+namespace askhttp {
+
 boost::optional<std::string>  get_param(const query         &p_query,
                                         const std::string   &p_key)
 {
@@ -22,3 +24,5 @@ boost::optional<std::string>  get_param(const query         &p_query,
   
   return result;
 }
+
+} // namespace askhttp

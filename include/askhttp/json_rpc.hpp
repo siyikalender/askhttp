@@ -28,6 +28,8 @@
 
 #include <boost/json.hpp>
 
+namespace askhttp {
+
 namespace rpc_code
 {
   // Defined by JSON-RPC 2.0.
@@ -76,6 +78,8 @@ boost::json::object rpc_error_response(const boost::json::value&  p_id,
                                        const boost::json::value&  p_data = nullptr);
 
 } // namespace detail
+
+} // namespace askhttp
 
 // ASKHTTP_JSON_RPC_HPP
 #endif

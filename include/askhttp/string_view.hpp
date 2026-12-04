@@ -3,27 +3,31 @@
 //
 // SPDX-License-Identifier: Unlicense
 //
-// Common string_view alias and a conversion helper that works with every
-// Boost version.
+// Common string_view alias and a conversion helper.
 //
-// Up to Boost 1.80 boost::beast::string_view is boost::string_view, which
-// has a to_string() member. From Boost 1.81 on it is boost::core::string_view,
-// which has no to_string(). Use to_std_string() instead of to_string().
+// askhttp::string_view is std::string_view. Boost >= 1.81 Beast uses
+// boost::core::string_view, which converts implicitly to and from
+// std::string_view, so values can be passed to and taken from Beast
+// directly. to_std_string() is kept for compatibility; std::string(sv) is
+// equivalent.
 //
 
 #ifndef ASKHTTP_STRING_VIEW_HPP
 #define ASKHTTP_STRING_VIEW_HPP
 
 #include <string>
+#include <string_view>
 
-#include <boost/beast/core/string.hpp>
+namespace askhttp {
 
-using string_view = boost::beast::string_view;
+using string_view = std::string_view;
 
 // Copies the viewed characters into a std::string.
 // Also use this when a NUL-terminated string is needed: string_view::data()
 // does not guarantee a terminating NUL.
 std::string to_std_string(string_view sv);
+
+} // namespace askhttp
 
 // ASKHTTP_STRING_VIEW_HPP
 #endif

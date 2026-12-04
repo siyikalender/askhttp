@@ -25,6 +25,8 @@
 #include "askhttp/server.hpp"
 #include "askhttp/mcp.hpp"
 
+using namespace askhttp;
+
 namespace
 {
 

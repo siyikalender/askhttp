@@ -14,6 +14,12 @@
 // as an ISO 8601 date. make_result() builds the {"status":..,"what":..}
 // object that upload handlers return.
 //
+// The operators are in namespace askhttp; outside it, write
+// `using askhttp::operator<<;` (or `using namespace askhttp;`) first.
+// Inside askhttp they hide global operator<< overloads for std:: types
+// during ordinary lookup; overloads in the type's own namespace are still
+// found by ADL.
+//
 
 #ifndef ASKHTTP_JSON_WRITER_HPP
 #define ASKHTTP_JSON_WRITER_HPP
@@ -25,6 +31,8 @@
 #include <boost/optional.hpp>
 
 #include "askhttp/json_escape.hpp"
+
+namespace askhttp {
 
 std::string& operator<<(std::string& p_dest, const char p_src);
 
@@ -77,6 +85,8 @@ inline std::string make_result
   
   return result;
 }
+
+} // namespace askhttp
 
 // ASKHTTP_JSON_WRITER_HPP
 #endif

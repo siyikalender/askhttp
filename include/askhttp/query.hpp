@@ -17,11 +17,15 @@
 #include <map>
 #include <boost/optional.hpp>
 
+namespace askhttp {
+
 using query = std::map<std::string, boost::optional<std::string>>;
 
 // Value of a parameter; an empty optional if it is missing or has no value.
 boost::optional<std::string>  get_param(const query         &p_query,
                                         const std::string   &p_key);
+
+} // namespace askhttp
 
 // ASKHTTP_QUERY_HPP
 #endif

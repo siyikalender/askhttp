@@ -13,6 +13,8 @@
 
 #include "parse_uri.hpp"
 
+namespace askhttp {
+
 namespace
 {
 
@@ -114,5 +116,7 @@ void parse_uri(const std::string  &p_uri,
     }
 
     start = amp + 1;
-    }
-    }
+  }
+}
+
+} // namespace askhttp

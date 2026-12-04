@@ -11,6 +11,8 @@
 
 #include "askhttp/json_rpc.hpp"
 
+namespace askhttp {
+
 rpc_error::rpc_error(std::string         p_message,
                      int                 p_code,
                      boost::json::value  p_data)
@@ -64,3 +66,5 @@ boost::json::object rpc_error_response(const boost::json::value&  p_id,
 }
 
 } // namespace detail
+
+} // namespace askhttp

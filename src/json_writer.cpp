@@ -14,6 +14,8 @@
 
 #include "askhttp/json_writer.hpp"
 
+namespace askhttp {
+
 std::string& operator<<(std::string& p_dest, const char p_src)
 {
   p_dest += p_src;
@@ -99,3 +101,5 @@ std::string& operator<<(std::string& p_dest, const std::tm& d)
 
   return p_dest;
 }
+
+} // namespace askhttp

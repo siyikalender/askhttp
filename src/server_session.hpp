@@ -24,7 +24,7 @@
 #ifndef ASKHTTP_SERVER_SESSION_HPP
 #define ASKHTTP_SERVER_SESSION_HPP
 
-// Boost.Beast/Asio first, before this project's global declarations.
+// Boost headers first (convention).
 #include <boost/beast/core.hpp>
 #include <boost/beast/http.hpp>
 #include <boost/beast/ssl.hpp>
@@ -51,9 +51,13 @@
 #include "parse_uri.hpp"
 #include "askhttp/string_view.hpp"
 
+namespace askhttp {
+
 //------------------------------------------------------------------------------
 
-// Report a failure
+namespace detail
+{
+
 // Reports a failed I/O operation on a single connection. These are usually
 // caused by the client (disconnect, timeout, a scanner sending garbage), so
 // they are logged at debug level.
@@ -62,9 +66,6 @@ fail(boost::system::error_code ec, char const* what)
 {
   log_debug(what, ": ", ec.message());
 }
-
-namespace detail
-{
 
 // State shared by the listener, the sessions and the shutdown monitor.
 struct server_state
@@ -87,47 +88,7 @@ class basic_session : public std::enable_shared_from_this<basic_session<Stream>>
     static constexpr bool is_tls =
       std::is_same_v<Stream, boost::beast::ssl_stream<boost::beast::tcp_stream>>;
 
-    // This is the C++11 equivalent of a generic lambda.
-    // The function object is used to send an HTTP message.
-    struct send_lambda
-    {
-        basic_session& self_;
-
-        explicit
-        send_lambda(basic_session& self)
-            : self_(self)
-        {
-        }
-
-        template<bool isRequest, class Body, class Fields>
-        void
-        operator()(http::message<isRequest, Body, Fields>&& msg) const
-        {
-            // The lifetime of the message has to extend
-            // for the duration of the async operation so
-            // we use a shared_ptr to manage it.
-            auto sp = std::make_shared<
-                http::message<isRequest, Body, Fields>>(std::move(msg));
-
-            // Store a type-erased version of the shared
-            // pointer in the class to keep it alive.
-            self_.res_ = sp;
-
-            // Write the response
-            http::async_write(
-              self_.stream_,
-              *sp,
-              boost::beast::bind_front_handler(
-                &basic_session::on_write,
-                self_.shared_from_this(),
-//                std::placeholders::_1,
-//                std::placeholders::_2,
-                sp->need_eof())
-            );
-        }
-    };
-
-    Stream                              stream_;
+    Stream                             stream_;
     boost::beast::flat_buffer           buffer_;
     std::shared_ptr<response_map const> responses_;
     std::shared_ptr<detail::server_state> state_;
@@ -149,8 +110,6 @@ class basic_session : public std::enable_shared_from_this<basic_session<Stream>>
     bool                    drain_before_close_ = false;
     std::size_t             drained_ = 0;
     std::array<char, 8192>  drain_buffer_;
-    std::shared_ptr<void>               res_;
-    send_lambda                         lambda_;
 
     // Builds the stream; the TLS stream additionally needs the context.
     static Stream
@@ -160,7 +119,21 @@ class basic_session : public std::enable_shared_from_this<basic_session<Stream>>
         return Stream(std::move(socket), *ctxt);
       else
         return Stream(std::move(socket));
-    }
+        }
+
+        // Writes a response. The write operation owns the message (through
+        // message_generator), so it stays alive until the write completes.
+        template<bool isRequest, class Body, class Fields>
+        void
+        write(http::message<isRequest, Body, Fields>&& msg)
+        {
+        bool const close = msg.need_eof();
+        boost::beast::async_write(
+        stream_,
+        http::message_generator(std::move(msg)),
+        boost::beast::bind_front_handler(
+          &basic_session::on_write, this->shared_from_this(), close));
+        }
 
 public:
   // Take ownership of the socket.
@@ -175,7 +148,6 @@ public:
   ) : stream_(make_stream(std::move(socket), ctxt))
     , responses_(responses)
     , state_(std::move(state))
-    , lambda_(*this)
   {
     ++state_->active_sessions;
   }
@@ -235,7 +207,7 @@ public:
   on_handshake(boost::beast::error_code ec)
   {
     if(ec)
-      return fail(ec, "handshake");
+      return detail::fail(ec, "handshake");
 
     do_read();
   }
@@ -293,7 +265,7 @@ public:
     upload_slot_.reset();
     pre_authorized_ = false;
     drain_before_close_ = true;
-    lambda_(std::move(res));
+    write(std::move(res));
   }
 
   // Lingering close. After an early response the client may still be
@@ -335,7 +307,7 @@ public:
       return do_close();
 
     if(ec)
-      return fail(ec, "read header");
+      return detail::fail(ec, "read header");
 
     auto const& header = parser_->get();
     auto const  length = parser_->content_length();
@@ -434,11 +406,11 @@ public:
       return reject_early(http::status::payload_too_large, "Payload too large");
 
     if(ec)
-      return fail(ec, "read");
+      return detail::fail(ec, "read");
 
     // Send the response. The upload slot is held until the response is
     // produced (handle_request() calls the provider synchronously).
-    handle_request(parser_->release(), lambda_);
+    handle_request(parser_->release(), [this](auto&& msg) { write(std::move(msg)); });
     upload_slot_.reset();
     pre_authorized_ = false;
   }
@@ -451,7 +423,7 @@ public:
     boost::ignore_unused(bytes_transferred);
 
     if(ec)
-      return fail(ec, "write");
+      return detail::fail(ec, "write");
 
     if(drain_before_close_)
       return do_drain(0);
@@ -462,10 +434,7 @@ public:
       // the response indicated the "Connection: close" semantic, or the
       // server is shutting down and keeps no idle connections.
       return do_close();
-    }
-
-    // We're done with the response so delete it
-    res_ = nullptr;
+      }
 
     // Read another request
     do_read();
@@ -502,7 +471,7 @@ public:
   on_shutdown(boost::beast::error_code ec)
   {
     if(ec)
-      return fail(ec, "shutdown");
+      return detail::fail(ec, "shutdown");
       // At this point the connection is closed gracefully
   }    
   // This function produces an HTTP response for the given
@@ -579,18 +548,6 @@ public:
       res.prepare_payload();
       return res;
     };
-
-    // Returns a server error response
-//    auto const server_error =
-//    [&req](string_view what)
-//    {
-//      http::response<http::string_body> res{http::status::internal_server_error, req.version()};
-//      res.set(http::field::content_type, "text/plain");
-//      res.keep_alive(req.keep_alive());
-//      res.body() = "An error occurred: '" + to_std_string(what) + "'";
-//      res.prepare_payload();
-//      return res;
-//    };
 
     // Returns a "405 Method Not Allowed" response. The Allow header lists
     // the methods the resource supports (required by RFC 9110).
@@ -672,7 +629,7 @@ public:
         auto const origin = req["Origin"];
         auto const target = responses_->find(path);
         if (!origin.empty() && target != responses_->end() &&
-            target->second->cors_allowed(std::string_view(origin.data(), origin.size())))
+            target->second->cors_allowed(origin))
           cors_origin = to_std_string(origin);
       }
 
@@ -766,8 +723,7 @@ public:
         q,
         [&req](std::string_view name)
         {
-          auto const v = req[boost::beast::string_view(name.data(), name.size())];
-          return std::string(v.data(), v.size());
+          return std::string(req[name]);
         }
       };
 
@@ -798,6 +754,8 @@ public:
 
 using https_session = basic_session<boost::beast::ssl_stream<boost::beast::tcp_stream>>;
 using http_session  = basic_session<boost::beast::tcp_stream>;
+
+} // namespace askhttp
 
 // ASKHTTP_SERVER_SESSION_HPP
 #endif

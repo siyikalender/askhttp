@@ -8,7 +8,11 @@
 
 #include "askhttp/string_view.hpp"
 
+namespace askhttp {
+
 std::string to_std_string(string_view sv)
 {
-  return std::string(sv.data(), sv.size());
+  return std::string(sv);
 }
+
+} // namespace askhttp

@@ -19,6 +19,9 @@
 
 #include "askhttp/server.hpp"
 
+// All library names (and the tcp/net aliases) are in namespace askhttp.
+using namespace askhttp;
+
 // Set by CMake to the absolute path of examples/static_site/www.
 #ifndef STATIC_EXAMPLE_WWW_DIR
 #define STATIC_EXAMPLE_WWW_DIR "www"

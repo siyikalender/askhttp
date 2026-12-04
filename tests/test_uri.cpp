@@ -10,6 +10,8 @@
 #include <boost/test/unit_test.hpp>
 #include "parse_uri.hpp"
 
+using namespace askhttp;
+
 namespace
 {
 

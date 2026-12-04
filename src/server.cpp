@@ -18,8 +18,7 @@
 // start_server() / start_ssl_server(). See server.hpp for the interface.
 //
 
-// Boost.Beast/Asio first, before this project's global declarations;
-// server_session.hpp includes the rest of them first, too.
+// Boost headers first (convention).
 #include <boost/asio/steady_timer.hpp>
 
 #include "server_session.hpp"
@@ -33,6 +32,8 @@
 #include <thread>
 #include <utility>
 #include <vector>
+
+namespace askhttp {
 
 void server_control::stop() noexcept
 {
@@ -84,7 +85,7 @@ boost::optional<std::string> request_info::bearer_token() const
       !boost::beast::iequals(h.substr(0, scheme.size()), scheme))
     return boost::optional<std::string>();
 
-  return to_std_string(h.substr(scheme.size()));
+  return std::string(h.substr(scheme.size()));
 }
 
 bool constant_time_equals(string_view a, string_view b)
@@ -494,3 +495,5 @@ void start_server
 
   run_server(ioc, nullptr, endpoint, number_of_threads, std::move(responses), control, std::move(authorize));
 }
+
+} // namespace askhttp

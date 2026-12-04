@@ -55,6 +55,8 @@
 #include "askhttp/provider.hpp"
 #include "askhttp/json_rpc.hpp"
 
+namespace askhttp {
+
 namespace mcp_code
 {
   constexpr int header_mismatch              = -32020;
@@ -167,6 +169,8 @@ private:
 };
 
 mcp_provider* mcp(mcp_options p_options);
+
+} // namespace askhttp
 
 // ASKHTTP_MCP_HPP
 #endif

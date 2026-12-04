@@ -26,6 +26,8 @@
 #include <string_view>
 #include <vector>
 
+namespace askhttp {
+
 struct file_format
 {
   // Short name, e.g. "pdf".
@@ -128,6 +130,8 @@ inline const file_format file_format::doc{"doc", {"doc"}, "application/msword", 
 inline const file_format file_format::xls{"xls", {"xls"}, "application/vnd.ms-excel", false, detail::is_ole};
 
 inline const file_format file_format::ppt{"ppt", {"ppt"}, "application/vnd.ms-powerpoint", false, detail::is_ole};
+
+} // namespace askhttp
 
 // ASKHTTP_FILE_FORMAT_HPP
 #endif

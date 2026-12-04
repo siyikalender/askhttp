@@ -20,7 +20,9 @@ the server. The library has providers for:
 ## Features
 
 The public headers are in `include/askhttp/` and are included as
-`"askhttp/<name>.hpp"`; the names below are short.
+`"askhttp/<name>.hpp"`; the names below are short. All names are in
+namespace `askhttp` (earlier versions declared them globally; existing code
+needs `using namespace askhttp;` after the includes).
 
 - **HTTP and HTTPS server** (`server.hpp`)
   - Runs on several threads.
@@ -77,7 +79,7 @@ the tests include them, applications do not.
 | `json_escape.hpp` | `json_escape()`: JSON string escaping |
 | `log.hpp` | `log_error/warning/info/debug`, `set_log_sink()`, `set_log_level()` |
 | `query.hpp` | Decoded query parameters; `get_param()` |
-| `string_view.hpp` | Small string helpers |
+| `string_view.hpp` | `askhttp::string_view` (= `std::string_view`), `to_std_string()` |
 | **Implementation (`src/`)** | |
 | `src/*.cpp` | Implementation of the public headers and of `mime_type.hpp` and `parse_uri.hpp` |
 | `src/json_impl.cpp` | Compiles Boost.JSON (header-only mode) into the library |
@@ -96,7 +98,7 @@ the tests include them, applications do not.
 
 - CMake 3.21 or newer
 - A C++20 compiler (GCC or Clang)
-- Boost 1.75 or newer (header-only parts: Beast/Asio, JSON, Test, Optional)
+- Boost 1.81 or newer (header-only parts: Beast/Asio, JSON, Test, Optional)
 - OpenSSL (`libssl`, `libcrypto`)
 
 Boost and OpenSSL are found with `find_package`. If Boost has no CMake
@@ -138,6 +140,8 @@ Otherwise the program has duplicate symbols.
 #include "askhttp/server.hpp"
 #include "askhttp/mcp.hpp"
 #include "askhttp/json_fields.hpp"
+
+using namespace askhttp;
 
 auto responses = std::make_shared<response_map>();
 
@@ -200,7 +204,7 @@ ctest --preset debug                                          # unit and end-to-
 | `mcp_endpoint` | `tests/test_mcp_endpoint.cpp` | MCP protocol, legacy revisions, header checks |
 | `file_upload` | `tests/test_file_upload.cpp` | Upload and download providers, file formats |
 | `logging` | `tests/test_logging.cpp` | Log levels, sinks, escaping |
-| `include_order` | `tests/test_include_order.cpp` | Public headers compile in any order (`mcp.hpp` before `server.hpp`) |
+| `include_order` | `tests/test_include_order.cpp` | Public headers compile in any order; nothing is declared in the global namespace |
 
 The end-to-end tests use port `ASKHTTP_TEST_PORT`, which defaults to 18089.
 
@@ -233,13 +237,19 @@ The end-to-end tests use port `ASKHTTP_TEST_PORT`, which defaults to 18089.
   included as `"askhttp/<name>.hpp"`. Sources and internal headers are in
   `src/`. Internal headers are included by bare name and never from a
   public header.
+- **Namespace:** Everything is in `namespace askhttp`, internals in
+  `askhttp::detail`. Open the namespace after the includes (never wrap an
+  `#include`) and close it with `} // namespace askhttp`. Outside the
+  library, `json_writer.hpp`'s `operator<<` needs `using namespace askhttp;`
+  or `using askhttp::operator<<;`.
 - **Style:** `using` instead of `typedef`, no `extern` on function
   declarations, 2-space indentation, English identifiers, comments and log
   messages.
 - **Tests:** `tests/test_<suite>.cpp` contains `BOOST_AUTO_TEST_SUITE(<suite>)`.
   A suite opens a namespace of the same name, so a suite must not be named
-  after a global function of the library (`parse_uri`, `upload`, `mcp`,
-  `log`, ...).
+  after a function of the library (`parse_uri`, `upload`, `mcp`, ...): test
+  files use `using namespace askhttp;`, so the suite's namespace would make
+  the name ambiguous.
 
 ## License
 

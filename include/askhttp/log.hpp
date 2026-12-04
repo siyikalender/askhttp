@@ -28,6 +28,8 @@
 #include <string_view>
 #include <utility>
 
+namespace askhttp {
+
 enum class log_level
 {
   error   = 0,
@@ -74,6 +76,8 @@ template<typename... Args> void log_error  (Args&&... a) { log_message(log_level
 template<typename... Args> void log_warning(Args&&... a) { log_message(log_level::warning, std::forward<Args>(a)...); }
 template<typename... Args> void log_info   (Args&&... a) { log_message(log_level::info,    std::forward<Args>(a)...); }
 template<typename... Args> void log_debug  (Args&&... a) { log_message(log_level::debug,   std::forward<Args>(a)...); }
+
+} // namespace askhttp
 
 // ASKHTTP_LOG_HPP
 #endif

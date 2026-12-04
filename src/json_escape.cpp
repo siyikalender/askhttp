@@ -9,6 +9,8 @@
 
 #include "askhttp/json_escape.hpp"
 
+namespace askhttp {
+
 std::string json_escape(const std::string& p_input)
 {
   std::string result;
@@ -68,3 +70,5 @@ std::string json_escape(const std::string& p_input)
 
   return p_value;
   }
+
+} // namespace askhttp

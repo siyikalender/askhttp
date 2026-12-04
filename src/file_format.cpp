@@ -11,6 +11,8 @@
 
 #include "askhttp/file_format.hpp"
 
+namespace askhttp {
+
 namespace
 {
 
@@ -107,3 +109,5 @@ bool is_ole(std::string_view d)
 }
 
 } // namespace detail
+
+} // namespace askhttp

@@ -25,6 +25,8 @@
 #include <boost/json.hpp>
 #include <boost/optional.hpp>
 
+namespace askhttp {
+
 /// Finds a member of a JSON object by path: "name", or "address.city" for
 /// nested objects (the same path syntax property_tree used). Returns
 /// nullptr if a part of the path is missing or is not an object.
@@ -57,6 +59,8 @@ get_field(const boost::json::value&  p_data,
 std::string
 get_required_field(const boost::json::value&  p_data,
                    std::string_view           p_path);
+
+} // namespace askhttp
 
 // ASKHTTP_JSON_FIELDS_HPP
 #endif

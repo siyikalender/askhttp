@@ -12,6 +12,8 @@
 
 #include "mime_type.hpp"
 
+namespace askhttp {
+
 string_view
 mime_type(string_view path)
 {
@@ -60,3 +62,5 @@ mime_type(string_view path)
 
   return "application/text";
 }
+
+} // namespace askhttp

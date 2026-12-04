@@ -20,13 +20,19 @@ option(ASKHTTP_COMPILE_BOOST_JSON "Compile Boost.JSON into the library (src/json
 
 find_package(Threads REQUIRED)
 find_package(OpenSSL REQUIRED)
-find_package(Boost 1.75 CONFIG QUIET)
+find_package(Boost 1.81 CONFIG QUIET)
 if(NOT TARGET Boost::headers)
   find_path(ASKHTTP_BOOST_INCLUDE_DIR boost/version.hpp)
   if(NOT ASKHTTP_BOOST_INCLUDE_DIR)
     message(FATAL_ERROR
-      "Boost >= 1.75 not found: set CMAKE_PREFIX_PATH or ASKHTTP_BOOST_INCLUDE_DIR")
-  endif()
+      "Boost >= 1.81 not found: set CMAKE_PREFIX_PATH or ASKHTTP_BOOST_INCLUDE_DIR")
+      endif()
+      file(STRINGS "${ASKHTTP_BOOST_INCLUDE_DIR}/boost/version.hpp" _askhttp_boost_ver
+       REGEX "^#define BOOST_VERSION [0-9]+")
+      string(REGEX REPLACE ".* ([0-9]+)$" "\\1" _askhttp_boost_ver "${_askhttp_boost_ver}")
+      if(_askhttp_boost_ver LESS 108100)
+      message(FATAL_ERROR "Boost >= 1.81 required, found BOOST_VERSION ${_askhttp_boost_ver} in ${ASKHTTP_BOOST_INCLUDE_DIR}")
+      endif()
   add_library(Boost::headers INTERFACE IMPORTED)
   target_include_directories(Boost::headers INTERFACE "${ASKHTTP_BOOST_INCLUDE_DIR}")
 endif()

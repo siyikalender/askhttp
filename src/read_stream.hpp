@@ -13,6 +13,8 @@
 
 #include <istream>
 
+namespace askhttp {
+
 template<typename RandomAccessibleContainer>
 inline void read_whole_stream(std::istream &stream, RandomAccessibleContainer &content)
 {
@@ -23,6 +25,8 @@ inline void read_whole_stream(std::istream &stream, RandomAccessibleContainer &c
   content.resize(end - begin);
   stream.read(&content[0], content.size());
 }
+
+} // namespace askhttp
 
 // ASKHTTP_READ_STREAM_HPP
 #endif
